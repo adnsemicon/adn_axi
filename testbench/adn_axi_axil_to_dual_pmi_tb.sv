@@ -46,7 +46,7 @@ module adn_axi_axil_to_dual_pmi_tb;
   // bring in the testbench essentials functions and macros
   `include "vip/adn_common_tb_headers.sv"  // test_name, test_count, debug, note_case()
   `include "axil/typedef.svh"              // AXI4-Lite typedef macros
-  `include "pmi/typedef.svh"               // PMI typedef macros (PMI_REQ_T/PMI_RSP_T/PMI_T)
+  `include "adn_common_pmi/typedef.svh"               // PMI typedef macros (PMI_REQ_T/PMI_RSP_T/PMI_T)
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS

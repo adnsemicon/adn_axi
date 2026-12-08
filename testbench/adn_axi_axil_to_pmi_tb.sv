@@ -77,7 +77,7 @@ module adn_axi_axil_to_pmi_tb;
 
     `include "vip/adn_common_tb_headers.sv"
     `include "axil/typedef.svh"
-    `include "pmi/typedef.svh"
+    `include "adn_common_pmi/typedef.svh"
 
     //////////////////////////////////////////////////////////////////////////////////////////////
     // LOCALPARAMS

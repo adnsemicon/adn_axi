@@ -31,7 +31,7 @@ module adn_axi_pmi_to_axil_tb;
   // bring in the testbench essentials functions and macros
   `include "vip/adn_common_tb_headers.sv"
   `include "axil/typedef.svh"
-  `include "pmi/typedef.svh"
+  `include "adn_common_pmi/typedef.svh"
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
