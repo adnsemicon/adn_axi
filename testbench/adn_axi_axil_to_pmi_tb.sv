@@ -110,7 +110,7 @@ module adn_axi_axil_to_pmi_tb;
     int fail_count = 0;
 
     task automatic tb_note_case(string name, bit condition);
-        note_case(condition);
+        `NOTE_CASE(condition)
         if (condition) begin
             pass_count++;
             $display("[%0t] PASS : %s", $time, name);

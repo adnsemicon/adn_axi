@@ -457,7 +457,7 @@ module adn_axi_agu_burst_splitter_tb;
 
   task automatic tc_001_reset_idle();
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_001: RESET / IDLE STATE");
 
       if (!axi_rsp_o.aw_ready) $error("TC_001: AWREADY should be high in idle right after reset");
@@ -485,7 +485,7 @@ module adn_axi_agu_burst_splitter_tb;
     logic [DATA_WIDTH-1:0] wdata[$];
     logic [1:0] exp_resp[$];
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_002: INCR BURST");
 
       axil_rsp_i.aw_ready = 1'b1;
@@ -522,7 +522,7 @@ module adn_axi_agu_burst_splitter_tb;
     logic [DATA_WIDTH-1:0] wdata[$];
     logic [1:0] exp_resp[$];
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_003: FIXED BURST");
 
       axil_rsp_i.aw_ready = 1'b1;
@@ -569,7 +569,7 @@ module adn_axi_agu_burst_splitter_tb;
     logic [DATA_WIDTH-1:0] wdata[$];
     logic [1:0] exp_resp[$];
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_004: WRAP BURST");
 
       axil_rsp_i.aw_ready = 1'b1;
@@ -610,7 +610,7 @@ module adn_axi_agu_burst_splitter_tb;
     logic [DATA_WIDTH-1:0] wdata[$];
     logic [1:0] exp_resp[$];
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_005: AXI4-LITE BACKPRESSURE");
 
       axil_rsp_i.aw_ready = 1'b0;
@@ -659,7 +659,7 @@ module adn_axi_agu_burst_splitter_tb;
     logic [ADDR_WIDTH-1:0] exp_addr[$];
     logic [DATA_WIDTH-1:0] wdata[$];
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_006: AW/W CHANNEL SKEW");
 
       ref_model(32'hB000_0000, 8'd3, 3'd2, AXBURST_INCR, exp_addr);
@@ -698,7 +698,7 @@ module adn_axi_agu_burst_splitter_tb;
     logic [DATA_WIDTH-1:0] wdata[$];
     logic [1:0] exp_resp[$];
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_007: SLVERR RESPONSE AGGREGATION");
 
       axil_rsp_i.aw_ready = 1'b1;
@@ -736,7 +736,7 @@ module adn_axi_agu_burst_splitter_tb;
     logic [DATA_WIDTH-1:0] wdata[$];
     logic [1:0] exp_resp[$];
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_008: BACK-TO-BACK BURSTS");
 
       axil_rsp_i.aw_ready = 1'b1;
@@ -788,7 +788,7 @@ module adn_axi_agu_burst_splitter_tb;
 
   task automatic tc_009_randomized_regression();
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_009: RANDOMIZED REGRESSION");
 
       axil_rsp_i.aw_ready = 1'b1;

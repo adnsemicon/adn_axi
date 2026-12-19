@@ -387,7 +387,7 @@ module adn_axi_pmi_to_axil_tb;
   task automatic tc_001_basic_write();
 
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_001: BASIC WRITE");
 
       axil_rsp_i.aw_ready = 1'b1;
@@ -418,7 +418,7 @@ module adn_axi_pmi_to_axil_tb;
 
   task automatic tc_002_basic_read();
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_002: BASIC READ");
 
       axil_rsp_i.ar_ready = 1'b1;
@@ -457,7 +457,7 @@ module adn_axi_pmi_to_axil_tb;
   task automatic tc_003_write_backpressure();
 
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_003: WRITE BACKPRESSURE");
 
       axil_rsp_i.aw_ready = 1'b0;
@@ -513,7 +513,7 @@ module adn_axi_pmi_to_axil_tb;
   task automatic tc_004_read_backpressure();
 
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_004: READ BACKPRESSURE");
 
       axil_rsp_i.ar_ready = 1'b0;
@@ -564,7 +564,7 @@ module adn_axi_pmi_to_axil_tb;
   task automatic tc_005_write_response();
 
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_005: WRITE RESPONSE");
 
       axil_rsp_i.aw_ready = 1'b1;
@@ -596,7 +596,7 @@ module adn_axi_pmi_to_axil_tb;
   task automatic tc_006_read_response();
 
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_006: READ RESPONSE");
 
       axil_rsp_i.ar_ready = 1'b1;
@@ -637,7 +637,7 @@ module adn_axi_pmi_to_axil_tb;
   task automatic tc_007_response_ordering();
 
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_007: RESPONSE ORDERING");
 
       axil_rsp_i.aw_ready = 1'b1;
@@ -744,7 +744,7 @@ module adn_axi_pmi_to_axil_tb;
   task automatic tc_008_wrong_response_channel();
 
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_008: WRONG RESPONSE CHANNEL");
 
       axil_rsp_i.aw_ready = 1'b1;
@@ -803,7 +803,7 @@ module adn_axi_pmi_to_axil_tb;
   task automatic tc_009_write_strobe();
 
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_009: WRITE STROBE");
 
       axil_rsp_i.aw_ready = 1'b1;
@@ -839,7 +839,7 @@ module adn_axi_pmi_to_axil_tb;
   task automatic tc_010_error_response();
 
     begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("\nTC_010: AXI ERROR RESPONSE");
 
       axil_rsp_i.aw_ready = 1'b1;

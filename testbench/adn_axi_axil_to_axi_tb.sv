@@ -329,7 +329,7 @@ module adn_axi_axil_to_axi_tb;
       end
       begin
         repeat (1000) @(posedge clk);
-        note_case(0);
+        `NOTE_CASE(0)
         $display("[%s] [FAIL] AXIL Write handshake timed out! [%0t]", test_name, $realtime);
       end
     join_any
@@ -371,7 +371,7 @@ module adn_axi_axil_to_axi_tb;
       end
       begin
         repeat (1000) @(posedge clk);
-        note_case(0);
+        `NOTE_CASE(0)
         $display("[%s] [FAIL] AXIL Read handshake timed out! [%0t]", test_name, $realtime);
       end
     join_any
@@ -392,9 +392,9 @@ module adn_axi_axil_to_axi_tb;
               ))) && (m_req.aw.id === '0) && (m_req.aw.lock === 1'b0) && (m_req.aw.cache === 4'b0)
                   && (m_req.aw.qos === 4'b0) && (m_req.aw.region === 4'b0) && (m_req.aw.user === '0)
                   && (m_req.aw.addr === s_req.aw.addr) && (m_req.aw.prot === s_req.aw.prot)) begin
-            note_case(1);
+            `NOTE_CASE(1)
           end else begin
-            note_case(0);
+            `NOTE_CASE(0)
             $display(
                 "[%s] [FAIL] AW channel mapping error: addr=0x%08x prot=%b len=%0d size=%0d burst=%0d [%0t]",
                 test_name, m_req.aw.addr, m_req.aw.prot, m_req.aw.len, m_req.aw.size,
@@ -405,9 +405,9 @@ module adn_axi_axil_to_axi_tb;
         if (m_req.w_valid && m_rsp.w_ready) begin
           if (m_req.w.last === 1'b1 && m_req.w.user === '0 &&
               m_req.w.data === s_req.w.data && m_req.w.strb === s_req.w.strb) begin
-            note_case(1);
+            `NOTE_CASE(1)
           end else begin
-            note_case(0);
+            `NOTE_CASE(0)
             $display("[%s] [FAIL] W channel mapping error: WLAST=%b WDATA=0x%08x WSTRB=%b [%0t]",
                      test_name, m_req.w.last, m_req.w.data, m_req.w.strb, $realtime);
           end
@@ -417,16 +417,16 @@ module adn_axi_axil_to_axi_tb;
           if (exp_wr_fifo.size() > 0) begin
             exp_wr_t exp = exp_wr_fifo.pop_front();
             if (s_rsp.b.resp === exp.resp) begin
-              note_case(1);
+              `NOTE_CASE(1)
               if (debug)
                 $display("[%s] [PASS] BRESP match: %b [%0t]", test_name, s_rsp.b.resp, $realtime);
             end else begin
-              note_case(0);
+              `NOTE_CASE(0)
               $display("[%s] [FAIL] BRESP mismatch! Got: %b, Expected: %b [%0t]", test_name,
                        s_rsp.b.resp, exp.resp, $realtime);
             end
           end else begin
-            note_case(0);
+            `NOTE_CASE(0)
             $display("[%s] [FAIL] Unexpected b_valid with empty write scoreboard! [%0t]",
                      test_name, $realtime);
           end
@@ -443,9 +443,9 @@ module adn_axi_axil_to_axi_tb;
               ))) && (m_req.ar.id === '0) && (m_req.ar.lock === 1'b0) && (m_req.ar.cache === 4'b0)
                   && (m_req.ar.qos === 4'b0) && (m_req.ar.region === 4'b0) && (m_req.ar.user === '0)
                   && (m_req.ar.addr === s_req.ar.addr) && (m_req.ar.prot === s_req.ar.prot)) begin
-            note_case(1);
+            `NOTE_CASE(1)
           end else begin
-            note_case(0);
+            `NOTE_CASE(0)
             $display(
                 "[%s] [FAIL] AR channel mapping error: addr=0x%08x prot=%b len=%0d size=%0d burst=%0d [%0t]",
                 test_name, m_req.ar.addr, m_req.ar.prot, m_req.ar.len, m_req.ar.size,
@@ -457,19 +457,19 @@ module adn_axi_axil_to_axi_tb;
           if (exp_rd_fifo.size() > 0) begin
             exp_rd_t exp = exp_rd_fifo.pop_front();
             if (s_rsp.r.data === exp.exp_data && s_rsp.r.resp === exp.resp) begin
-              note_case(1);
+              `NOTE_CASE(1)
               if (debug) begin
                 $display("[%s] [PASS] R match: Data=0x%08x Resp=%b [%0t]", test_name, s_rsp.r.data,
                          s_rsp.r.resp, $realtime);
               end
             end else begin
-              note_case(0);
+              `NOTE_CASE(0)
               $display(
                   "[%s] [FAIL] R mismatch! Got Data: 0x%08x Resp: %b | Expected Data: 0x%08x Resp: %b [%0t]",
                   test_name, s_rsp.r.data, s_rsp.r.resp, exp.exp_data, exp.resp, $realtime);
             end
           end else begin
-            note_case(0);
+            `NOTE_CASE(0)
             $display("[%s] [FAIL] Unexpected r_valid with empty read scoreboard! [%0t]", test_name,
                      $realtime);
           end
@@ -486,9 +486,9 @@ module adn_axi_axil_to_axi_tb;
     #1ps;
     if (!s_rsp.b_valid && !s_rsp.r_valid &&
         !m_req.aw_valid && !m_req.w_valid && !m_req.ar_valid) begin
-      note_case(1);
+      `NOTE_CASE(1)
     end else begin
-      note_case(0);
+      `NOTE_CASE(0)
       $display("[%s] [FAIL] Post-reset valid signals are asserted! [%0t]", test_name, $realtime);
     end
   endtask
@@ -515,9 +515,9 @@ module adn_axi_axil_to_axi_tb;
     repeat (5) @(posedge clk);
     #1ps;
     if (!s_rsp.b_valid && !s_rsp.r_valid && !m_req.aw_valid && !m_req.w_valid) begin
-      note_case(1);
+      `NOTE_CASE(1)
     end else begin
-      note_case(0);
+      `NOTE_CASE(0)
       $display("[%s] [FAIL] Mid-operation reset recovery failed! [%0t]", test_name, $realtime);
     end
   endtask

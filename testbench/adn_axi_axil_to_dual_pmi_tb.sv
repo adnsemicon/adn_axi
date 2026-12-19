@@ -148,7 +148,7 @@ module adn_axi_axil_to_dual_pmi_tb;
   task automatic axi_write_wait_response(input logic [1:0] expected_resp);
     axil_req_i.b_ready = 1'b1;                       // ready to accept the B response
     `WAIT_OR_TIMEOUT(axil_rsp_o.b_valid, "b_valid (axi_write_wait_response)")
-    note_case(axil_rsp_o.b.resp == expected_resp);      // record pass/fail
+    `NOTE_CASE(axil_rsp_o.b.resp == expected_resp)      // record pass/fail
     if (debug) $display("[%0t] WRITE rsp=%b expected=%b", $time, axil_rsp_o.b.resp, expected_resp);
     @(negedge clk_i);
     axil_req_i.b_ready = 1'b0;                        // drop ready
@@ -176,7 +176,7 @@ module adn_axi_axil_to_dual_pmi_tb;
   task automatic axi_read_wait_response(input logic [DATA_WIDTH-1:0] expected_data, input logic [1:0] expected_resp);
     axil_req_i.r_ready = 1'b1;                        // ready to accept the R response
     `WAIT_OR_TIMEOUT(axil_rsp_o.r_valid, "r_valid (axi_read_wait_response)")
-    note_case((axil_rsp_o.r.data == expected_data) && (axil_rsp_o.r.resp == expected_resp));  // pass/fail
+    `NOTE_CASE((axil_rsp_o.r.data == expected_data) && (axil_rsp_o.r.resp == expected_resp))  // pass/fail
     if (debug)
       $display("[%0t] READ data=%h expected=%h rsp=%b expected=%b", $time, axil_rsp_o.r.data,
                 expected_data, axil_rsp_o.r.resp, expected_resp);
@@ -274,12 +274,12 @@ module adn_axi_axil_to_dual_pmi_tb;
 
     repeat (4) begin                     // response must stay pending while low
       @(posedge clk_i);
-      note_case(!axil_rsp_o.b_valid);
+      `NOTE_CASE(!axil_rsp_o.b_valid)
     end
 
     axil_req_i.b_ready = 1'b1;           // release backpressure, verify response
     @(posedge clk_i);
-    note_case(axil_rsp_o.b_valid && (axil_rsp_o.b.resp == OKAY));
+    `NOTE_CASE(axil_rsp_o.b_valid && (axil_rsp_o.b.resp == OKAY))
     axil_req_i.b_ready = 1'b0;
   endtask
 
@@ -297,7 +297,7 @@ module adn_axi_axil_to_dual_pmi_tb;
         repeat (2) @(posedge clk_i);                    // let response sit pending
         axil_req_i.r_ready = 1'b1;                       // release backpressure
         `WAIT_OR_TIMEOUT(axil_rsp_o.r_valid, "r_valid (tc_005_r_backpressure)")
-        note_case(axil_rsp_o.r.data == 32'hCAFE_BABE);   // record pass/fail
+        `NOTE_CASE(axil_rsp_o.r.data == 32'hCAFE_BABE)   // record pass/fail
         @(posedge clk_i);
         axil_req_i.r_ready = 1'b0;
       end
@@ -390,7 +390,7 @@ module adn_axi_axil_to_dual_pmi_tb;
         axil_req_i.b_ready = 1'b1;
         repeat (4) begin
           `WAIT_OR_TIMEOUT(axil_rsp_o.b_valid, "b_valid (tc_014_multiple_write)")
-          note_case(axil_rsp_o.b.resp == OKAY);
+          `NOTE_CASE(axil_rsp_o.b.resp == OKAY)
           @(posedge clk_i);
         end
         axil_req_i.b_ready = 1'b0;
@@ -412,8 +412,8 @@ module adn_axi_axil_to_dual_pmi_tb;
         axil_req_i.r_ready = 1'b1;
         for (int i = 0; i < 4; i++) begin
           `WAIT_OR_TIMEOUT(axil_rsp_o.r_valid, "r_valid (tc_015_multiple_read)")
-          note_case(axil_rsp_o.r.data == (32'h2000_0000 + i));
-          note_case(axil_rsp_o.r.resp == OKAY);
+          `NOTE_CASE(axil_rsp_o.r.data == (32'h2000_0000 + i))
+          `NOTE_CASE(axil_rsp_o.r.resp == OKAY)
           @(posedge clk_i);
         end
         axil_req_i.r_ready = 1'b0;
@@ -436,7 +436,7 @@ module adn_axi_axil_to_dual_pmi_tb;
         axil_req_i.b_ready = 1'b1;
         repeat (PIPELINE_DEPTH) begin
           `WAIT_OR_TIMEOUT(axil_rsp_o.b_valid, "b_valid (tc_016_pipeline_boundary)")
-          note_case(axil_rsp_o.b.resp == OKAY);
+          `NOTE_CASE(axil_rsp_o.b.resp == OKAY)
           @(posedge clk_i);
         end
         axil_req_i.b_ready = 1'b0;
@@ -485,7 +485,7 @@ module adn_axi_axil_to_dual_pmi_tb;
 
     arst_ni = 1'b0;             // reset before PMI completion
     #1;                         // let combinational outputs settle
-    note_case(axil_rsp_o.b_valid == 1'b0);  // pending B response must be cleared
+    `NOTE_CASE(axil_rsp_o.b_valid == 1'b0)  // pending B response must be cleared
     repeat (2) @(posedge clk_i);
     arst_ni = 1'b1;             // release reset
     @(posedge clk_i);
@@ -500,7 +500,7 @@ module adn_axi_axil_to_dual_pmi_tb;
 
     arst_ni = 1'b0;             // reset before PMI read completion
     #1;                         // let combinational outputs settle
-    note_case(axil_rsp_o.r_valid == 1'b0);  // pending R response must be cleared
+    `NOTE_CASE(axil_rsp_o.r_valid == 1'b0)  // pending R response must be cleared
     repeat (2) @(posedge clk_i);
     arst_ni = 1'b1;             // release reset
     @(posedge clk_i);

@@ -156,8 +156,8 @@ module adn_axi_fifo_tb;
     drive_aw(item);
 
     repeat (3) @(posedge clk_i);
-    if (aw_ref_q.size() == 0) note_case(1);
-    else note_case(0);
+    if (aw_ref_q.size() == 0) `NOTE_CASE(1)
+    else `NOTE_CASE(0)
   endtask
 
   // tc_002 : fill the AW FIFO to full, then verify overflow is correctly rejected
@@ -193,10 +193,10 @@ module adn_axi_fifo_tb;
     @(posedge clk_i);
 
     if (overflow_detected == 1'b0) begin
-      note_case(1);
+      `NOTE_CASE(1)
       if (aw_ref_q.size() > 0)
         aw_ref_q.pop_back();  // remove the phantom entry from the rejected push
-    end else note_case(0);
+    end else `NOTE_CASE(0)
 
     mst_rsp_i.aw_ready <= 1'b1;
     repeat (AW_FIFO_DEPTH + 2) @(posedge clk_i);
@@ -227,8 +227,8 @@ module adn_axi_fifo_tb;
       $display("T=%0t: pushed #%0d, ready=%b", $time, push_count + 1, slv_rsp_o.w_ready);
     end
     @(posedge clk_i);
-    if (slv_rsp_o.w_ready === 1'b0) note_case(1);
-    else note_case(0);
+    if (slv_rsp_o.w_ready === 1'b0) `NOTE_CASE(1)
+    else `NOTE_CASE(0)
 
     mst_rsp_i.w_ready <= 1'b1;
     repeat (W_FIFO_DEPTH + 2) @(posedge clk_i);
@@ -265,8 +265,8 @@ module adn_axi_fifo_tb;
       $display("T=%0t: pushed #%0d, ready=%b", $time, push_count + 1, slv_rsp_o.ar_ready);
     end
     @(posedge clk_i);
-    if (slv_rsp_o.ar_ready === 1'b0) note_case(1);
-    else note_case(0);
+    if (slv_rsp_o.ar_ready === 1'b0) `NOTE_CASE(1)
+    else `NOTE_CASE(0)
 
     mst_rsp_i.ar_ready <= 1'b1;
     repeat (AR_FIFO_DEPTH + 2) @(posedge clk_i);
@@ -297,8 +297,8 @@ module adn_axi_fifo_tb;
       $display("T=%0t: pushed #%0d, ready=%b", $time, push_count + 1, mst_req_o.r_ready);
     end
     @(posedge clk_i);
-    if (mst_req_o.r_ready === 1'b0) note_case(1);
-    else note_case(0);
+    if (mst_req_o.r_ready === 1'b0) `NOTE_CASE(1)
+    else `NOTE_CASE(0)
 
     slv_req_i.r_ready <= 1'b1;
     repeat (R_FIFO_DEPTH + 2) @(posedge clk_i);
@@ -327,8 +327,8 @@ module adn_axi_fifo_tb;
       $display("T=%0t: pushed #%0d, ready=%b", $time, push_count + 1, mst_req_o.b_ready);
     end
     @(posedge clk_i);
-    if (mst_req_o.b_ready === 1'b0) note_case(1);
-    else note_case(0);
+    if (mst_req_o.b_ready === 1'b0) `NOTE_CASE(1)
+    else `NOTE_CASE(0)
 
     slv_req_i.b_ready <= 1'b1;
     repeat (B_FIFO_DEPTH + 2) @(posedge clk_i);
@@ -355,8 +355,8 @@ module adn_axi_fifo_tb;
     drive_aw(item);
     repeat (3) @(posedge clk_i);
 
-    if (aw_ref_q.size() == 0) note_case(1);
-    else note_case(0);
+    if (aw_ref_q.size() == 0) `NOTE_CASE(1)
+    else `NOTE_CASE(0)
   endtask
 
   // tc_008 : reset mid-transfer - partially fill AW, assert reset mid-stream,
@@ -382,8 +382,8 @@ module adn_axi_fifo_tb;
     // the DUT drops everything on reset, so the reference model must match
     aw_ref_q.delete();
 
-    if (mst_req_o.aw_valid === 1'b0 && slv_rsp_o.aw_ready === 1'b1) note_case(1);
-    else note_case(0);
+    if (mst_req_o.aw_valid === 1'b0 && slv_rsp_o.aw_ready === 1'b1) `NOTE_CASE(1)
+    else `NOTE_CASE(0)
 
     // confirm the channel works normally again after reset
     mst_rsp_i.aw_ready <= 1'b1;
@@ -391,8 +391,8 @@ module adn_axi_fifo_tb;
     drive_aw(item);
     repeat (3) @(posedge clk_i);
 
-    if (aw_ref_q.size() == 0) note_case(1);
-    else note_case(0);
+    if (aw_ref_q.size() == 0) `NOTE_CASE(1)
+    else `NOTE_CASE(0)
   endtask
 
   // tc_009 : cross-channel independence - stall AW completely while driving
@@ -448,8 +448,8 @@ module adn_axi_fifo_tb;
     $display("T=%0t: [TC_009] W+AR completed in %0t while AW stalled", end_time,
              end_time - start_time);
 
-    if (w_ref_q.size() == 0 && ar_ref_q.size() == 0) note_case(1);
-    else note_case(0);
+    if (w_ref_q.size() == 0 && ar_ref_q.size() == 0) `NOTE_CASE(1)
+    else `NOTE_CASE(0)
 
     mst_rsp_i.aw_ready <= 1'b1;
     repeat (AW_FIFO_DEPTH + 2) @(posedge clk_i);
@@ -482,8 +482,8 @@ module adn_axi_fifo_tb;
     mst_rsp_i.aw_ready <= 1'b1;
     repeat (num_txns + 5) @(posedge clk_i);
 
-    if (aw_ref_q.size() == 0) note_case(1);
-    else note_case(0);
+    if (aw_ref_q.size() == 0) `NOTE_CASE(1)
+    else `NOTE_CASE(0)
   endtask
 
   initial clk_i = 1'b0;
