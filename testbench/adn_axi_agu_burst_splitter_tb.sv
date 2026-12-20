@@ -28,25 +28,22 @@ See LICENSE file in the project root for full license information
 
 module adn_axi_agu_burst_splitter_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  localparam int  ADDR_WIDTH = 32;
-  localparam int  DATA_WIDTH = 32;
-  localparam int  ID_WIDTH   = 4;
-  localparam int  STRB_WIDTH = DATA_WIDTH / 8;
+  localparam int ADDR_WIDTH = 32;
+  localparam int DATA_WIDTH = 32;
+  localparam int ID_WIDTH = 4;
+  localparam int STRB_WIDTH = DATA_WIDTH / 8;
   localparam time CLK_PERIOD = 10ns;
-  localparam int  NUM_RANDOM_ITERS = 20;
+  localparam int NUM_RANDOM_ITERS = 20;
 
   localparam logic [2:0] AXBURST_FIXED = 3'b000;
-  localparam logic [2:0] AXBURST_INCR  = 3'b001;
-  localparam logic [2:0] AXBURST_WRAP  = 3'b010;
+  localparam logic [2:0] AXBURST_INCR = 3'b001;
+  localparam logic [2:0] AXBURST_WRAP = 3'b010;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // TYPEDEFS
@@ -72,7 +69,7 @@ module adn_axi_agu_burst_splitter_tb;
 
   typedef struct packed {
     logic [ID_WIDTH-1:0] id;
-    logic [1:0]           resp;
+    logic [1:0]          resp;
   } axi_b_t;
 
   typedef struct packed {
@@ -100,9 +97,7 @@ module adn_axi_agu_burst_splitter_tb;
     logic [STRB_WIDTH-1:0] strb;
   } axil_w_t;
 
-  typedef struct packed {
-    logic [1:0] resp;
-  } axil_b_t;
+  typedef struct packed {logic [1:0] resp;} axil_b_t;
 
   typedef struct packed {
     axil_aw_t aw;
@@ -139,14 +134,14 @@ module adn_axi_agu_burst_splitter_tb;
   // NOTE: adn_axi_agu_burst_splitter instantiates adn_common_hs_combiner
   // internally; that module must be on the compile/elaboration path too.
   adn_axi_agu_burst_splitter #(
-      .ADDR_WIDTH (ADDR_WIDTH),
-      .DATA_WIDTH (DATA_WIDTH),
-      .ID_WIDTH   (ID_WIDTH),
-      .STRB_WIDTH (STRB_WIDTH),
-      .axi_req_t  (axi_req_t),
-      .axi_rsp_t  (axi_rsp_t),
-      .axil_req_t (axil_req_t),
-      .axil_rsp_t (axil_rsp_t)
+      .ADDR_WIDTH(ADDR_WIDTH),
+      .DATA_WIDTH(DATA_WIDTH),
+      .ID_WIDTH  (ID_WIDTH),
+      .STRB_WIDTH(STRB_WIDTH),
+      .axi_req_t (axi_req_t),
+      .axi_rsp_t (axi_rsp_t),
+      .axil_req_t(axil_req_t),
+      .axil_rsp_t(axil_rsp_t)
   ) dut (
       .clk_i     (clk_i),
       .arst_ni   (arst_ni),
@@ -213,10 +208,9 @@ module adn_axi_agu_burst_splitter_tb;
 
   // Mirrors the DUT's address decipheral + counter (S_DECODE / S_NEXT_BEAT)
   // exactly, producing the expected per-beat AXI4-Lite AWADDR sequence.
-  function automatic void ref_model(input logic [ADDR_WIDTH-1:0] awaddr,
-                                     input logic [7:0] awlen, input logic [2:0] awsize,
-                                     input logic [2:0] awburst,
-                                     output logic [ADDR_WIDTH-1:0] exp_addr[$]);
+  function automatic void ref_model(input logic [ADDR_WIDTH-1:0] awaddr, input logic [7:0] awlen,
+                                    input logic [2:0] awsize, input logic [2:0] awburst,
+                                    output logic [ADDR_WIDTH-1:0] exp_addr[$]);
     logic [ADDR_WIDTH-1:0] capacity, wrap_mask, addr_l, addr_u, cur, nxt;
     exp_addr  = {};
     capacity  = ({{(ADDR_WIDTH - 8) {1'b0}}, awlen} + 1'b1) << awsize;
@@ -248,10 +242,9 @@ module adn_axi_agu_burst_splitter_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   task automatic axi4_send_burst(input logic [ID_WIDTH-1:0] id, input logic [ADDR_WIDTH-1:0] addr,
-                                  input logic [7:0] len, input logic [2:0] size,
-                                  input logic [2:0] burst,
-                                  input logic [DATA_WIDTH-1:0] wdata[$],
-                                  input logic [STRB_WIDTH-1:0] wstrb);
+                                 input logic [7:0] len, input logic [2:0] size,
+                                 input logic [2:0] burst, input logic [DATA_WIDTH-1:0] wdata[$],
+                                 input logic [STRB_WIDTH-1:0] wstrb);
     begin
       @(negedge clk_i);
 
@@ -288,7 +281,7 @@ module adn_axi_agu_burst_splitter_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   task automatic wait_axi_bresp(input logic [ID_WIDTH-1:0] expected_id,
-                                 input logic [1:0] expected_resp);
+                                input logic [1:0] expected_resp);
     int timeout;
     begin
       timeout = 0;
@@ -321,8 +314,8 @@ module adn_axi_agu_burst_splitter_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   task automatic wait_axil_beat(input logic [ADDR_WIDTH-1:0] expected_addr,
-                                 input logic [DATA_WIDTH-1:0] expected_data,
-                                 input logic [STRB_WIDTH-1:0] expected_strb);
+                                input logic [DATA_WIDTH-1:0] expected_data,
+                                input logic [STRB_WIDTH-1:0] expected_strb);
     int timeout;
     begin
       timeout = 0;
@@ -385,10 +378,9 @@ module adn_axi_agu_burst_splitter_tb;
   // Convenience wrapper: waits for + checks + responds to every beat of a
   // burst, in order. Requires axil_rsp_i.aw_ready / w_ready to already be
   // set by the caller (mirrors wait_axi_write + axi_write_response usage).
-  task automatic axil_serve_burst(input logic [ADDR_WIDTH-1:0] exp_addr[$],
-                                   input logic [DATA_WIDTH-1:0] exp_data[$],
-                                   input logic [STRB_WIDTH-1:0] exp_strb,
-                                   input logic [1:0] resp_per_beat[$]);
+  task automatic axil_serve_burst(
+      input logic [ADDR_WIDTH-1:0] exp_addr[$], input logic [DATA_WIDTH-1:0] exp_data[$],
+      input logic [STRB_WIDTH-1:0] exp_strb, input logic [1:0] resp_per_beat[$]);
     begin
       foreach (exp_addr[i]) begin
         wait_axil_beat(exp_addr[i], exp_data[i], exp_strb);
@@ -400,12 +392,10 @@ module adn_axi_agu_burst_splitter_tb;
   // Same as above, but drives AW ready and W ready with independent per-beat
   // delays so AW and W can legitimately complete on different cycles -
   // exercises the DUT's handshake combiner directly.
-  task automatic axil_serve_beat_skewed(input logic [ADDR_WIDTH-1:0] expected_addr,
-                                         input logic [DATA_WIDTH-1:0] expected_data,
-                                         input logic [STRB_WIDTH-1:0] expected_strb,
-                                         input logic [1:0] resp,
-                                         input int unsigned aw_delay_cyc,
-                                         input int unsigned w_delay_cyc);
+  task automatic axil_serve_beat_skewed(
+      input logic [ADDR_WIDTH-1:0] expected_addr, input logic [DATA_WIDTH-1:0] expected_data,
+      input logic [STRB_WIDTH-1:0] expected_strb, input logic [1:0] resp,
+      input int unsigned aw_delay_cyc, input int unsigned w_delay_cyc);
     begin
       fork
         begin : aw_branch
@@ -802,13 +792,15 @@ module adn_axi_agu_burst_splitter_tb;
         logic [1:0] exp_resp[$];
         int unsigned burst_pick;
 
-        r_size     = 3'd2;
+        r_size = 3'd2;
         burst_pick = $urandom_range(0, 2);
         r_burst    = (burst_pick == 0) ? AXBURST_FIXED :
                      (burst_pick == 1) ? AXBURST_INCR : AXBURST_WRAP;
 
         if (r_burst == AXBURST_WRAP) begin
-          unique case ($urandom_range(0, 3))
+          unique case ($urandom_range(
+              0, 3
+          ))
             0: r_len = 8'd1;
             1: r_len = 8'd3;
             2: r_len = 8'd7;

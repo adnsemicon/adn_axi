@@ -24,6 +24,8 @@ See LICENSE file in the project root for full license information
 
 module adn_axi_pmi_to_axil_tb;
 
+  `TESTBENCH_SETUP
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // IMPORTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -103,11 +105,11 @@ module adn_axi_pmi_to_axil_tb;
 
     axil_rsp_i.aw_ready = 1'b0;
     axil_rsp_i.w_ready  = 1'b0;
-    axil_rsp_i.b.resp    = 2'b00;
+    axil_rsp_i.b.resp   = 2'b00;
     axil_rsp_i.b_valid  = 1'b0;
     axil_rsp_i.ar_ready = 1'b0;
     axil_rsp_i.r.data   = '0;
-    axil_rsp_i.r.resp    = 2'b00;
+    axil_rsp_i.r.resp   = 2'b00;
     axil_rsp_i.r_valid  = 1'b0;
 
   endtask
@@ -291,7 +293,7 @@ module adn_axi_pmi_to_axil_tb;
       while (!axil_req_o.b_ready) @(posedge clk_i);
       @(negedge clk_i);
 
-      axil_rsp_i.b.resp   = rsp;
+      axil_rsp_i.b.resp  = rsp;
       axil_rsp_i.b_valid = 1'b1;
 
       @(posedge clk_i);
@@ -315,7 +317,7 @@ module adn_axi_pmi_to_axil_tb;
       @(negedge clk_i);
 
       axil_rsp_i.b_valid = 1'b0;
-      axil_rsp_i.b.resp   = 2'b00;
+      axil_rsp_i.b.resp  = 2'b00;
     end
   endtask
 
@@ -330,7 +332,7 @@ module adn_axi_pmi_to_axil_tb;
       @(negedge clk_i);
 
       axil_rsp_i.r.data  = data;
-      axil_rsp_i.r.resp   = rsp;
+      axil_rsp_i.r.resp  = rsp;
       axil_rsp_i.r_valid = 1'b1;
 
       @(posedge clk_i);
@@ -360,7 +362,7 @@ module adn_axi_pmi_to_axil_tb;
 
       axil_rsp_i.r_valid = 1'b0;
       axil_rsp_i.r.data  = '0;
-      axil_rsp_i.r.resp   = 2'b00;
+      axil_rsp_i.r.resp  = 2'b00;
     end
   endtask
 
@@ -691,7 +693,7 @@ module adn_axi_pmi_to_axil_tb;
       @(negedge clk_i);
 
       axil_rsp_i.b_valid = 1'b1;
-      axil_rsp_i.b.resp   = 2'b00;
+      axil_rsp_i.b.resp  = 2'b00;
 
       @(posedge clk_i);
 
@@ -718,7 +720,7 @@ module adn_axi_pmi_to_axil_tb;
 
       axil_rsp_i.r_valid = 1'b1;
       axil_rsp_i.r.data  = 32'h2222_2222;
-      axil_rsp_i.r.resp   = 2'b00;
+      axil_rsp_i.r.resp  = 2'b00;
 
       @(posedge clk_i);
 
@@ -773,7 +775,7 @@ module adn_axi_pmi_to_axil_tb;
 
       axil_rsp_i.r_valid = 1'b1;
       axil_rsp_i.r.data  = 32'hDEAD_BEEF;
-      axil_rsp_i.r.resp   = 2'b00;
+      axil_rsp_i.r.resp  = 2'b00;
 
       @(posedge clk_i);
 
@@ -884,19 +886,19 @@ module adn_axi_pmi_to_axil_tb;
 
     apply_reset();
 
-    case(test_name)
-    "TC_ALL":tc_all();
-    "TC_001", "basic_write"            : tc_001_basic_write();
-    "TC_002", "basic_read"             : tc_002_basic_read();
-    "TC_003", "write_backpressure"     : tc_003_write_backpressure();
-    "TC_004", "read_backpressure"      : tc_004_read_backpressure();
-    "TC_005", "write_response"         : tc_005_write_response();
-    "TC_006", "read_response"          : tc_006_read_response();
-    "TC_007", "response_ordering"      : tc_007_response_ordering();
-    "TC_008", "wrong_response_channel" : tc_008_wrong_response_channel();
-    "TC_009", "write_strobe"           : tc_009_write_strobe();
-    "TC_010", "error_response"         : tc_010_error_response();
-    default: tc_all();
+    case (test_name)
+      "TC_ALL":                           tc_all();
+      "TC_001", "basic_write":            tc_001_basic_write();
+      "TC_002", "basic_read":             tc_002_basic_read();
+      "TC_003", "write_backpressure":     tc_003_write_backpressure();
+      "TC_004", "read_backpressure":      tc_004_read_backpressure();
+      "TC_005", "write_response":         tc_005_write_response();
+      "TC_006", "read_response":          tc_006_read_response();
+      "TC_007", "response_ordering":      tc_007_response_ordering();
+      "TC_008", "wrong_response_channel": tc_008_wrong_response_channel();
+      "TC_009", "write_strobe":           tc_009_write_strobe();
+      "TC_010", "error_response":         tc_010_error_response();
+      default:                            tc_all();
     endcase
 
     $display("");

@@ -39,44 +39,48 @@ See LICENSE file in the project root for full license information
 
 module adn_axi_axil_to_dual_pmi_tb;
 
+  `TESTBENCH_SETUP
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // IMPORTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  `include "axil/typedef.svh"              // AXI4-Lite typedef macros
-  `include "adn_common_pmi/typedef.svh"               // PMI typedef macros (PMI_REQ_T/PMI_RSP_T/PMI_T)
+  `include "axil/typedef.svh"  // AXI4-Lite typedef macros
+  `include "adn_common_pmi/typedef.svh"  // PMI typedef macros (PMI_REQ_T/PMI_RSP_T/PMI_T)
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  localparam int ADDR_WIDTH     = 32;                      // AXI/PMI address width
-  localparam int DATA_WIDTH     = 32;                      // AXI/PMI data width
-  localparam int PIPELINE_DEPTH = 8;                       // max outstanding transactions
-  localparam int FIFO_SIZE      = $clog2(PIPELINE_DEPTH);  // internal FIFO pointer width
-  localparam int HANDSHAKE_TIMEOUT_CYCLES = 100;            // cycles before WAIT_OR_TIMEOUT fires
+  localparam int ADDR_WIDTH = 32;  // AXI/PMI address width
+  localparam int DATA_WIDTH = 32;  // AXI/PMI data width
+  localparam int PIPELINE_DEPTH = 8;  // max outstanding transactions
+  localparam int FIFO_SIZE = $clog2(PIPELINE_DEPTH);  // internal FIFO pointer width
+  localparam int HANDSHAKE_TIMEOUT_CYCLES = 100;  // cycles before WAIT_OR_TIMEOUT fires
 
-  localparam logic [1:0] OKAY  = 2'b00;  // AXI4-Lite OKAY response
+  localparam logic [1:0] OKAY = 2'b00;  // AXI4-Lite OKAY response
   localparam logic [1:0] ERROR = 2'b10;  // AXI4-Lite ERROR (SLVERR) response
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // TYPEDEFS
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  `PMI_T(pmi, ADDR_WIDTH, DATA_WIDTH)  // defines pmi_req_t (maddr/mwe/mwdata/mstrb/mreq) and pmi_rsp_t (mgnt/mack/mrdata/mresp)
+  `PMI_T(
+      pmi, ADDR_WIDTH,
+      DATA_WIDTH)  // defines pmi_req_t (maddr/mwe/mwdata/mstrb/mreq) and pmi_rsp_t (mgnt/mack/mrdata/mresp)
   `AXIL_REQ_T(axil, ADDR_WIDTH, DATA_WIDTH)  // defines axil_req_t
-  `AXIL_RSP_T(axil, DATA_WIDTH)              // defines axil_rsp_t
+  `AXIL_RSP_T(axil, DATA_WIDTH)  // defines axil_rsp_t
 
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  logic      clk_i;                // testbench clock
-  logic      arst_ni;              // active-low async reset
-  axil_req_t axil_req_i;           // AXI4-Lite request into the DUT
-  axil_rsp_t axil_rsp_o;           // AXI4-Lite response from the DUT
-  pmi_req_t  pmi_req_wr_o;         // PMI write channel: DUT -> memory model
-  pmi_rsp_t  pmi_rsp_wr_i;         // PMI write channel: memory model -> DUT
-  pmi_req_t  pmi_req_rd_o;         // PMI read channel: DUT -> memory model
-  pmi_rsp_t  pmi_rsp_rd_i;         // PMI read channel: memory model -> DUT
+  logic      clk_i;  // testbench clock
+  logic      arst_ni;  // active-low async reset
+  axil_req_t axil_req_i;  // AXI4-Lite request into the DUT
+  axil_rsp_t axil_rsp_o;  // AXI4-Lite response from the DUT
+  pmi_req_t  pmi_req_wr_o;  // PMI write channel: DUT -> memory model
+  pmi_rsp_t  pmi_rsp_wr_i;  // PMI write channel: memory model -> DUT
+  pmi_req_t  pmi_req_rd_o;  // PMI read channel: DUT -> memory model
+  pmi_rsp_t  pmi_rsp_rd_i;  // PMI read channel: memory model -> DUT
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // RTLS
@@ -89,14 +93,14 @@ module adn_axi_axil_to_dual_pmi_tb;
       .PIPELINE_DEPTH(PIPELINE_DEPTH),  // max outstanding transactions
       .FIFO_SIZE     (FIFO_SIZE)        // internal FIFO pointer width
   ) dut (
-      .clk_i       (clk_i),          // clock
-      .arst_ni     (arst_ni),        // active-low reset
-      .axil_req_i  (axil_req_i),     // AXI4-Lite request in
-      .axil_rsp_o  (axil_rsp_o),     // AXI4-Lite response out
-      .pmi_req_wr_o(pmi_req_wr_o),   // PMI write request out
-      .pmi_rsp_wr_i(pmi_rsp_wr_i),   // PMI write response in
-      .pmi_req_rd_o(pmi_req_rd_o),   // PMI read request out
-      .pmi_rsp_rd_i(pmi_rsp_rd_i)    // PMI read response in
+      .clk_i       (clk_i),         // clock
+      .arst_ni     (arst_ni),       // active-low reset
+      .axil_req_i  (axil_req_i),    // AXI4-Lite request in
+      .axil_rsp_o  (axil_rsp_o),    // AXI4-Lite response out
+      .pmi_req_wr_o(pmi_req_wr_o),  // PMI write request out
+      .pmi_rsp_wr_i(pmi_rsp_wr_i),  // PMI write response in
+      .pmi_req_rd_o(pmi_req_rd_o),  // PMI read request out
+      .pmi_rsp_rd_i(pmi_rsp_rd_i)   // PMI read response in
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -116,114 +120,125 @@ module adn_axi_axil_to_dual_pmi_tb;
     end
 
   task automatic apply_reset();  // drive reset, clear req/rsp, release sync
-    arst_ni      = 1'b0;               // assert reset
-    axil_req_i   = '0;                 // clear AXI request bus
-    pmi_rsp_wr_i = '0;                 // clear PMI write response
-    pmi_rsp_rd_i = '0;                 // clear PMI read response
-    repeat (4) @(posedge clk_i);       // hold reset a few cycles
-    @(negedge clk_i);                  // release on a negedge to avoid races
-    arst_ni = 1'b1;                    // deassert reset
-    @(posedge clk_i);                  // let DUT come out of reset
+    arst_ni      = 1'b0;  // assert reset
+    axil_req_i   = '0;  // clear AXI request bus
+    pmi_rsp_wr_i = '0;  // clear PMI write response
+    pmi_rsp_rd_i = '0;  // clear PMI read response
+    repeat (4) @(posedge clk_i);  // hold reset a few cycles
+    @(negedge clk_i);  // release on a negedge to avoid races
+    arst_ni = 1'b1;  // deassert reset
+    @(posedge clk_i);  // let DUT come out of reset
   endtask
 
   // drive AW+W together and wait for the address/data handshake to complete
-  task automatic axi_write_issue(input logic [ADDR_WIDTH-1:0] addr, input logic [DATA_WIDTH-1:0] data,
-                                  input logic [DATA_WIDTH/8-1:0] strb);
-    @(negedge clk_i);                               // set up on negedge, sample on posedge
-    axil_req_i.aw.addr  = addr;                     // write address
-    axil_req_i.aw.prot  = '0;                       // unused protection field
-    axil_req_i.aw_valid = 1'b1;                     // assert AW valid
-    axil_req_i.w.data   = data;                     // write data
-    axil_req_i.w.strb   = strb;                     // byte strobes
-    axil_req_i.w_valid  = 1'b1;                     // assert W valid
-    `WAIT_OR_TIMEOUT(axil_rsp_o.aw_ready && axil_rsp_o.w_ready, "aw_ready && w_ready (axi_write_issue)")
-    @(negedge clk_i);                               // handshake done, drop valids
+  task automatic axi_write_issue(input logic [ADDR_WIDTH-1:0] addr,
+                                 input logic [DATA_WIDTH-1:0] data,
+                                 input logic [DATA_WIDTH/8-1:0] strb);
+    @(negedge clk_i);  // set up on negedge, sample on posedge
+    axil_req_i.aw.addr  = addr;  // write address
+    axil_req_i.aw.prot  = '0;  // unused protection field
+    axil_req_i.aw_valid = 1'b1;  // assert AW valid
+    axil_req_i.w.data   = data;  // write data
+    axil_req_i.w.strb   = strb;  // byte strobes
+    axil_req_i.w_valid  = 1'b1;  // assert W valid
+    `WAIT_OR_TIMEOUT(axil_rsp_o.aw_ready && axil_rsp_o.w_ready,
+                     "aw_ready && w_ready (axi_write_issue)")
+    @(negedge clk_i);  // handshake done, drop valids
     axil_req_i.aw_valid = 1'b0;
     axil_req_i.w_valid  = 1'b0;
   endtask
 
   // release b_ready and check the write response against the expected code
   task automatic axi_write_wait_response(input logic [1:0] expected_resp);
-    axil_req_i.b_ready = 1'b1;                       // ready to accept the B response
+    axil_req_i.b_ready = 1'b1;  // ready to accept the B response
     `WAIT_OR_TIMEOUT(axil_rsp_o.b_valid, "b_valid (axi_write_wait_response)")
-    `NOTE_CASE(axil_rsp_o.b.resp == expected_resp)      // record pass/fail
+    `NOTE_CASE(axil_rsp_o.b.resp == expected_resp)  // record pass/fail
     if (debug) $display("[%0t] WRITE rsp=%b expected=%b", $time, axil_rsp_o.b.resp, expected_resp);
     @(negedge clk_i);
-    axil_req_i.b_ready = 1'b0;                        // drop ready
+    axil_req_i.b_ready = 1'b0;  // drop ready
   endtask
 
   // issue an AXI write and wait for its response in one call
   task automatic axi_write(input logic [ADDR_WIDTH-1:0] addr, input logic [DATA_WIDTH-1:0] data,
-                            input logic [DATA_WIDTH/8-1:0] strb, input logic [1:0] expected_resp);
-    axi_write_issue(addr, data, strb);                // address/data phase
-    axi_write_wait_response(expected_resp);            // response phase
+                           input logic [DATA_WIDTH/8-1:0] strb, input logic [1:0] expected_resp);
+    axi_write_issue(addr, data, strb);  // address/data phase
+    axi_write_wait_response(expected_resp);  // response phase
   endtask
 
   // drive AR and wait for the address handshake to complete
   task automatic axi_read_issue(input logic [ADDR_WIDTH-1:0] addr);
     @(negedge clk_i);
-    axil_req_i.ar.addr  = addr;                       // read address
-    axil_req_i.ar.prot  = '0;                         // unused protection field
-    axil_req_i.ar_valid = 1'b1;                       // assert AR valid
+    axil_req_i.ar.addr  = addr;  // read address
+    axil_req_i.ar.prot  = '0;  // unused protection field
+    axil_req_i.ar_valid = 1'b1;  // assert AR valid
     `WAIT_OR_TIMEOUT(axil_rsp_o.ar_ready, "ar_ready (axi_read_issue)")
-    @(negedge clk_i);                                 // handshake done, drop valid
+    @(negedge clk_i);  // handshake done, drop valid
     axil_req_i.ar_valid = 1'b0;
   endtask
 
   // release r_ready and check the read data and response code
-  task automatic axi_read_wait_response(input logic [DATA_WIDTH-1:0] expected_data, input logic [1:0] expected_resp);
-    axil_req_i.r_ready = 1'b1;                        // ready to accept the R response
+  task automatic axi_read_wait_response(input logic [DATA_WIDTH-1:0] expected_data,
+                                        input logic [1:0] expected_resp);
+    axil_req_i.r_ready = 1'b1;  // ready to accept the R response
     `WAIT_OR_TIMEOUT(axil_rsp_o.r_valid, "r_valid (axi_read_wait_response)")
-    `NOTE_CASE((axil_rsp_o.r.data == expected_data) && (axil_rsp_o.r.resp == expected_resp))  // pass/fail
+    `NOTE_CASE(
+        (axil_rsp_o.r.data == expected_data) && (axil_rsp_o.r.resp == expected_resp))  // pass/fail
     if (debug)
-      $display("[%0t] READ data=%h expected=%h rsp=%b expected=%b", $time, axil_rsp_o.r.data,
-                expected_data, axil_rsp_o.r.resp, expected_resp);
+      $display(
+          "[%0t] READ data=%h expected=%h rsp=%b expected=%b",
+          $time,
+          axil_rsp_o.r.data,
+          expected_data,
+          axil_rsp_o.r.resp,
+          expected_resp
+      );
     @(negedge clk_i);
-    axil_req_i.r_ready = 1'b0;                        // drop ready
+    axil_req_i.r_ready = 1'b0;  // drop ready
   endtask
 
   // issue an AXI read and wait for its response in one call
-  task automatic axi_read(input logic [ADDR_WIDTH-1:0] addr, input logic [DATA_WIDTH-1:0] expected_data,
-                           input logic [1:0] expected_resp);
-    axi_read_issue(addr);                             // address phase
+  task automatic axi_read(input logic [ADDR_WIDTH-1:0] addr,
+                          input logic [DATA_WIDTH-1:0] expected_data,
+                          input logic [1:0] expected_resp);
+    axi_read_issue(addr);  // address phase
     axi_read_wait_response(expected_data, expected_resp);  // response phase
   endtask
 
   // model the PMI write side: grant then acknowledge, with independent delays
   task automatic pmi_write_response(input int mgnt_delay, input int mack_delay, input logic error);
-    repeat (mgnt_delay) @(posedge clk_i);             // model grant latency
-    pmi_rsp_wr_i.mgnt = 1'b1;                         // assert grant
+    repeat (mgnt_delay) @(posedge clk_i);  // model grant latency
+    pmi_rsp_wr_i.mgnt = 1'b1;  // assert grant
     `WAIT_OR_TIMEOUT(pmi_req_wr_o.mreq, "pmi_req_wr_o.mreq")
     @(posedge clk_i);
-    pmi_rsp_wr_i.mgnt = 1'b0;                         // drop grant
-    repeat (mack_delay) @(posedge clk_i);             // model ack latency
-    pmi_rsp_wr_i.mresp = error;                        // 1 = simulate error response
-    pmi_rsp_wr_i.mack = 1'b1;                         // assert acknowledge
+    pmi_rsp_wr_i.mgnt = 1'b0;  // drop grant
+    repeat (mack_delay) @(posedge clk_i);  // model ack latency
+    pmi_rsp_wr_i.mresp = error;  // 1 = simulate error response
+    pmi_rsp_wr_i.mack  = 1'b1;  // assert acknowledge
     @(posedge clk_i);
-    pmi_rsp_wr_i.mack = 1'b0;                         // drop ack
-    pmi_rsp_wr_i.mresp = 1'b0;                         // clear error flag
+    pmi_rsp_wr_i.mack  = 1'b0;  // drop ack
+    pmi_rsp_wr_i.mresp = 1'b0;  // clear error flag
   endtask
 
   // model the PMI read side: grant then acknowledge, supplying read data
   task automatic pmi_read_response(input logic [DATA_WIDTH-1:0] data, input int mgnt_delay,
-                                    input int mack_delay, input logic error);
-    repeat (mgnt_delay) @(posedge clk_i);             // model grant latency
-    pmi_rsp_rd_i.mgnt = 1'b1;                         // assert grant
+                                   input int mack_delay, input logic error);
+    repeat (mgnt_delay) @(posedge clk_i);  // model grant latency
+    pmi_rsp_rd_i.mgnt = 1'b1;  // assert grant
     `WAIT_OR_TIMEOUT(pmi_req_rd_o.mreq, "pmi_req_rd_o.mreq")
     @(posedge clk_i);
-    pmi_rsp_rd_i.mgnt = 1'b0;                         // drop grant
-    repeat (mack_delay) @(posedge clk_i);             // model ack latency
-    pmi_rsp_rd_i.mrdata = data;                       // supply read data
-    pmi_rsp_rd_i.mresp   = error;                      // 1 = simulate error response
-    pmi_rsp_rd_i.mack   = 1'b1;                       // assert acknowledge
+    pmi_rsp_rd_i.mgnt = 1'b0;  // drop grant
+    repeat (mack_delay) @(posedge clk_i);  // model ack latency
+    pmi_rsp_rd_i.mrdata = data;  // supply read data
+    pmi_rsp_rd_i.mresp  = error;  // 1 = simulate error response
+    pmi_rsp_rd_i.mack   = 1'b1;  // assert acknowledge
     @(posedge clk_i);
-    pmi_rsp_rd_i.mack   = 1'b0;                       // drop ack
-    pmi_rsp_rd_i.mresp   = 1'b0;                       // clear error flag
-    pmi_rsp_rd_i.mrdata = '0;                         // clear read data
+    pmi_rsp_rd_i.mack   = 1'b0;  // drop ack
+    pmi_rsp_rd_i.mresp  = 1'b0;  // clear error flag
+    pmi_rsp_rd_i.mrdata = '0;  // clear read data
   endtask
 
-  initial clk_i = 1'b0;              // start low
-  always #5ns clk_i = ~clk_i;        // free-running toggle, 100 MHz
+  initial clk_i = 1'b0;  // start low
+  always #5ns clk_i = ~clk_i;  // free-running toggle, 100 MHz
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // TEST CASES
@@ -234,7 +249,7 @@ module adn_axi_axil_to_dual_pmi_tb;
     apply_reset();
     fork
       axi_write(32'h0000_1000, 32'hA5A5_5A5A, 4'b1111, OKAY);  // AXI-side write
-      pmi_write_response(0, 0, 1'b0);                          // memory-side completion
+      pmi_write_response(0, 0, 1'b0);  // memory-side completion
     join
   endtask
 
@@ -242,8 +257,8 @@ module adn_axi_axil_to_dual_pmi_tb;
   task automatic tc_002_basic_read();
     apply_reset();
     fork
-      axi_read(32'h0000_2000, 32'h1234_5678, OKAY);   // AXI-side read
-      pmi_read_response(32'h1234_5678, 0, 0, 1'b0);    // memory-side completion
+      axi_read(32'h0000_2000, 32'h1234_5678, OKAY);  // AXI-side read
+      pmi_read_response(32'h1234_5678, 0, 0, 1'b0);  // memory-side completion
     join
   endtask
 
@@ -270,12 +285,12 @@ module adn_axi_axil_to_dual_pmi_tb;
       end
     join
 
-    repeat (4) begin                     // response must stay pending while low
+    repeat (4) begin  // response must stay pending while low
       @(posedge clk_i);
       `NOTE_CASE(!axil_rsp_o.b_valid)
     end
 
-    axil_req_i.b_ready = 1'b1;           // release backpressure, verify response
+    axil_req_i.b_ready = 1'b1;  // release backpressure, verify response
     @(posedge clk_i);
     `NOTE_CASE(axil_rsp_o.b_valid && (axil_rsp_o.b.resp == OKAY))
     axil_req_i.b_ready = 1'b0;
@@ -291,11 +306,11 @@ module adn_axi_axil_to_dual_pmi_tb;
         pmi_read_response(32'hCAFE_BABE, 0, 0, 1'b0);  // memory-side completion
       end
       begin
-        axi_read_issue(32'h3000_0000);                  // AR phase
-        repeat (2) @(posedge clk_i);                    // let response sit pending
-        axil_req_i.r_ready = 1'b1;                       // release backpressure
+        axi_read_issue(32'h3000_0000);  // AR phase
+        repeat (2) @(posedge clk_i);  // let response sit pending
+        axil_req_i.r_ready = 1'b1;  // release backpressure
         `WAIT_OR_TIMEOUT(axil_rsp_o.r_valid, "r_valid (tc_005_r_backpressure)")
-        `NOTE_CASE(axil_rsp_o.r.data == 32'hCAFE_BABE)   // record pass/fail
+        `NOTE_CASE(axil_rsp_o.r.data == 32'hCAFE_BABE)  // record pass/fail
         @(posedge clk_i);
         axil_req_i.r_ready = 1'b0;
       end
@@ -378,13 +393,14 @@ module adn_axi_axil_to_dual_pmi_tb;
   task automatic tc_014_multiple_write();
     apply_reset();
     fork
-      begin : issue_writes                            // fire off 4 AW/W phases back to back
-        for (int i = 0; i < 4; i++) axi_write_issue(32'h9000_0000 + i * 4, 32'h1000_0000 + i, 4'b1111);
+      begin : issue_writes  // fire off 4 AW/W phases back to back
+        for (int i = 0; i < 4; i++)
+        axi_write_issue(32'h9000_0000 + i * 4, 32'h1000_0000 + i, 4'b1111);
       end
-      begin : drive_pmi                                // complete each PMI write, staggered ack
+      begin : drive_pmi  // complete each PMI write, staggered ack
         for (int i = 0; i < 4; i++) pmi_write_response(0, i, 1'b0);
       end
-      begin : check_resp                                // drain all 4 B responses
+      begin : check_resp  // drain all 4 B responses
         axil_req_i.b_ready = 1'b1;
         repeat (4) begin
           `WAIT_OR_TIMEOUT(axil_rsp_o.b_valid, "b_valid (tc_014_multiple_write)")
@@ -400,13 +416,13 @@ module adn_axi_axil_to_dual_pmi_tb;
   task automatic tc_015_multiple_read();
     apply_reset();
     fork
-      begin : issue_reads                              // fire off 4 AR phases back to back
+      begin : issue_reads  // fire off 4 AR phases back to back
         for (int i = 0; i < 4; i++) axi_read_issue(32'hA000_0000 + i * 4);
       end
-      begin : drive_pmi                                 // complete each PMI read, staggered ack
+      begin : drive_pmi  // complete each PMI read, staggered ack
         for (int i = 0; i < 4; i++) pmi_read_response(32'h2000_0000 + i, 0, i, 1'b0);
       end
-      begin : check_resp                                 // drain and check all 4 R responses
+      begin : check_resp  // drain and check all 4 R responses
         axil_req_i.r_ready = 1'b1;
         for (int i = 0; i < 4; i++) begin
           `WAIT_OR_TIMEOUT(axil_rsp_o.r_valid, "r_valid (tc_015_multiple_read)")
@@ -423,14 +439,14 @@ module adn_axi_axil_to_dual_pmi_tb;
   task automatic tc_016_pipeline_boundary();
     apply_reset();
     fork
-      begin : issue_writes                             // fill the pipeline to its max depth
+      begin : issue_writes  // fill the pipeline to its max depth
         for (int i = 0; i < PIPELINE_DEPTH; i++)
-          axi_write_issue(32'hB000_0000 + i * 4, 32'h3000_0000 + i, 4'b1111);
+        axi_write_issue(32'hB000_0000 + i * 4, 32'h3000_0000 + i, 4'b1111);
       end
-      begin : drive_pmi                                 // complete each with rotating ack delay
+      begin : drive_pmi  // complete each with rotating ack delay
         for (int i = 0; i < PIPELINE_DEPTH; i++) pmi_write_response(0, i % 3, 1'b0);
       end
-      begin : check_resp                                 // drain all PIPELINE_DEPTH responses
+      begin : check_resp  // drain all PIPELINE_DEPTH responses
         axil_req_i.b_ready = 1'b1;
         repeat (PIPELINE_DEPTH) begin
           `WAIT_OR_TIMEOUT(axil_rsp_o.b_valid, "b_valid (tc_016_pipeline_boundary)")
@@ -450,13 +466,13 @@ module adn_axi_axil_to_dual_pmi_tb;
         axi_write(32'hC000_0000, 32'hAAAA_5555, 4'b1111, OKAY);  // write transaction
       end
       begin
-        pmi_write_response(0, 2, 1'b0);                          // write completion
+        pmi_write_response(0, 2, 1'b0);  // write completion
       end
       begin
-        axi_read(32'hC000_1000, 32'h5555_AAAA, OKAY);            // read transaction
+        axi_read(32'hC000_1000, 32'h5555_AAAA, OKAY);  // read transaction
       end
       begin
-        pmi_read_response(32'h5555_AAAA, 0, 2, 1'b0);            // read completion
+        pmi_read_response(32'h5555_AAAA, 0, 2, 1'b0);  // read completion
       end
     join
   endtask
@@ -467,10 +483,11 @@ module adn_axi_axil_to_dual_pmi_tb;
     axil_req_i   = '0;
     pmi_rsp_wr_i = '0;
     pmi_rsp_rd_i = '0;
-    #1;                   // let combinational outputs settle
-    note_case((axil_rsp_o.aw_ready == 1'b0) && (axil_rsp_o.w_ready == 1'b0) &&
-              (axil_rsp_o.ar_ready == 1'b0));  // all readys low in reset
-    arst_ni = 1'b1;       // release reset
+    #1;  // let combinational outputs settle
+    `NOTE_CASE(
+        (axil_rsp_o.aw_ready == 1'b0) && (axil_rsp_o.w_ready == 1'b0) &&
+              (axil_rsp_o.ar_ready == 1'b0))  // all readys low in reset
+    arst_ni = 1'b1;  // release reset
     @(posedge clk_i);
   endtask
 
@@ -481,11 +498,11 @@ module adn_axi_axil_to_dual_pmi_tb;
     axi_write_issue(32'hD000_0000, 32'hDEAD_BEEF, 4'b1111);
     pmi_rsp_wr_i.mgnt = 1'b0;  // withhold mack so the write stays pending
 
-    arst_ni = 1'b0;             // reset before PMI completion
-    #1;                         // let combinational outputs settle
+    arst_ni           = 1'b0;  // reset before PMI completion
+    #1;  // let combinational outputs settle
     `NOTE_CASE(axil_rsp_o.b_valid == 1'b0)  // pending B response must be cleared
     repeat (2) @(posedge clk_i);
-    arst_ni = 1'b1;             // release reset
+    arst_ni = 1'b1;  // release reset
     @(posedge clk_i);
   endtask
 
@@ -496,11 +513,11 @@ module adn_axi_axil_to_dual_pmi_tb;
     axi_read_issue(32'hD000_1000);
     pmi_rsp_rd_i.mgnt = 1'b0;  // withhold mack so the read stays pending
 
-    arst_ni = 1'b0;             // reset before PMI read completion
-    #1;                         // let combinational outputs settle
+    arst_ni           = 1'b0;  // reset before PMI read completion
+    #1;  // let combinational outputs settle
     `NOTE_CASE(axil_rsp_o.r_valid == 1'b0)  // pending R response must be cleared
     repeat (2) @(posedge clk_i);
-    arst_ni = 1'b1;             // release reset
+    arst_ni = 1'b1;  // release reset
     @(posedge clk_i);
   endtask
 
@@ -511,10 +528,10 @@ module adn_axi_axil_to_dual_pmi_tb;
 
     apply_reset();
     for (int i = 0; i < 20; i++) begin  // 20 randomized iterations
-      random_addr = $urandom();          // random address
-      random_data = $urandom();          // random data / expected read value
+      random_addr = $urandom();  // random address
+      random_data = $urandom();  // random data / expected read value
 
-      if ($urandom_range(0, 1)) begin    // 50/50 write
+      if ($urandom_range(0, 1)) begin  // 50/50 write
         fork
           begin
             axi_write(random_addr, random_data, 4'b1111, OKAY);
@@ -523,7 +540,7 @@ module adn_axi_axil_to_dual_pmi_tb;
             pmi_write_response(0, 0, 1'b0);
           end
         join
-      end else begin                     // 50/50 read
+      end else begin  // 50/50 read
         fork
           begin
             axi_read(random_addr, random_data, OKAY);
@@ -597,4 +614,4 @@ module adn_axi_axil_to_dual_pmi_tb;
     $finish;
   end
 
-endmodule                                  // make simulate TOP=adn_axi_axil_to_dual_pmi_tb TN=TC_ALL
+endmodule  // make simulate TOP=adn_axi_axil_to_dual_pmi_tb TN=TC_ALL
