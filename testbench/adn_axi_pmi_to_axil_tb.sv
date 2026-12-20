@@ -886,7 +886,7 @@ module adn_axi_pmi_to_axil_tb;
 
     apply_reset();
 
-    case (`TEST_NAME)
+    case (`TEST)
       "TC_ALL":                           tc_all();
       "TC_001", "basic_write":            tc_001_basic_write();
       "TC_002", "basic_read":             tc_002_basic_read();

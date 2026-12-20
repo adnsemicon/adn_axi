@@ -557,10 +557,10 @@ module adn_axi_axil_to_dual_pmi_tb;
   // PROCEDURALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Runs the test selected via the common +`TEST_NAME plusarg;
+  // Runs the test selected via the common +`TEST plusarg;
   // TC_ALL runs every test
   initial begin
-    case (`TEST_NAME)
+    case (`TEST)
       "TC_001": tc_001_basic_write();
       "TC_002": tc_002_basic_read();
       "TC_003": tc_003_aw_w_same_cycle();
@@ -607,7 +607,7 @@ module adn_axi_axil_to_dual_pmi_tb;
         tc_021_random_stress();
       end
 
-      default: $fatal(1, "\033[1;31mUNKNOWN TEST NAME: %s\033[0m", `TEST_NAME);
+      default: $fatal(1, "\033[1;31mUNKNOWN TEST NAME: %s\033[0m", `TEST);
 
     endcase
 

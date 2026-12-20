@@ -507,7 +507,7 @@ module adn_axi_fifo_tb;
       check_r();
     join_none
 
-    case (`TEST_NAME)
+    case (`TEST)
       "TC_ALL": begin
         $display("T=%0t: starting tc_001", $time);
         tc_001_basic_aw();
@@ -563,7 +563,7 @@ module adn_axi_fifo_tb;
       "TC_009": tc_009_cross_channel_independence();
       "TC_010": tc_010_aw_randomized_backpressure();
       default: begin
-        $error("Unknown test case name '%s' specified in TN parameter", `TEST_NAME);
+        $error("Unknown test case name '%s' specified in TN parameter", `TEST);
         $finish;
       end
     endcase
