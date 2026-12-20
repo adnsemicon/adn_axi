@@ -619,7 +619,7 @@ module adn_axi_axil_to_pmi_tb;
     $display("==================================================================");
 
     apply_reset();
-    case (test_name)
+    case (`TEST_NAME)
       "TC_ALL": begin
         tc1_basic_write_readback();
         tc2_back_to_back_writes();

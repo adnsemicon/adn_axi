@@ -494,7 +494,7 @@ module adn_axi_fifo_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   initial begin
-    $dumpfile("adn_axi_fifo_tb.vcd");
+    $dumpfile("adn_axi_fifo_tb.`VCD");
     $dumpvars(0, adn_axi_fifo_tb);
     apply_reset();
     $display("T=%0t: reset done", $time);
@@ -507,7 +507,7 @@ module adn_axi_fifo_tb;
       check_r();
     join_none
 
-    case (test_name)
+    case (`TEST_NAME)
       "TC_ALL": begin
         $display("T=%0t: starting tc_001", $time);
         tc_001_basic_aw();
@@ -563,7 +563,7 @@ module adn_axi_fifo_tb;
       "TC_009": tc_009_cross_channel_independence();
       "TC_010": tc_010_aw_randomized_backpressure();
       default: begin
-        $error("Unknown test case name '%s' specified in TN parameter", test_name);
+        $error("Unknown test case name '%s' specified in TN parameter", `TEST_NAME);
         $finish;
       end
     endcase

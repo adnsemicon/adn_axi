@@ -332,7 +332,7 @@ module adn_axi_axil_to_axi_tb;
       begin
         repeat (1000) @(posedge clk);
         `NOTE_CASE(0)
-        $display("[%s] [FAIL] AXIL Write handshake timed out! [%0t]", test_name, $realtime);
+        $display("[%s] [FAIL] AXIL Write handshake timed out! [%0t]", `TEST_NAME, $realtime);
       end
     join_any
     disable fork;
@@ -374,7 +374,7 @@ module adn_axi_axil_to_axi_tb;
       begin
         repeat (1000) @(posedge clk);
         `NOTE_CASE(0)
-        $display("[%s] [FAIL] AXIL Read handshake timed out! [%0t]", test_name, $realtime);
+        $display("[%s] [FAIL] AXIL Read handshake timed out! [%0t]", `TEST_NAME, $realtime);
       end
     join_any
     disable fork;
@@ -399,7 +399,7 @@ module adn_axi_axil_to_axi_tb;
             `NOTE_CASE(0)
             $display(
                 "[%s] [FAIL] AW channel mapping error: addr=0x%08x prot=%b len=%0d size=%0d burst=%0d [%0t]",
-                test_name, m_req.aw.addr, m_req.aw.prot, m_req.aw.len, m_req.aw.size,
+                `TEST_NAME, m_req.aw.addr, m_req.aw.prot, m_req.aw.len, m_req.aw.size,
                 m_req.aw.burst, $realtime);
           end
         end
@@ -411,7 +411,7 @@ module adn_axi_axil_to_axi_tb;
           end else begin
             `NOTE_CASE(0)
             $display("[%s] [FAIL] W channel mapping error: WLAST=%b WDATA=0x%08x WSTRB=%b [%0t]",
-                     test_name, m_req.w.last, m_req.w.data, m_req.w.strb, $realtime);
+                     `TEST_NAME, m_req.w.last, m_req.w.data, m_req.w.strb, $realtime);
           end
         end
 
@@ -420,17 +420,17 @@ module adn_axi_axil_to_axi_tb;
             exp_wr_t exp = exp_wr_fifo.pop_front();
             if (s_rsp.b.resp === exp.resp) begin
               `NOTE_CASE(1)
-              if (debug)
-                $display("[%s] [PASS] BRESP match: %b [%0t]", test_name, s_rsp.b.resp, $realtime);
+              if (`DEBUG)
+                $display("[%s] [PASS] BRESP match: %b [%0t]", `TEST_NAME, s_rsp.b.resp, $realtime);
             end else begin
               `NOTE_CASE(0)
-              $display("[%s] [FAIL] BRESP mismatch! Got: %b, Expected: %b [%0t]", test_name,
+              $display("[%s] [FAIL] BRESP mismatch! Got: %b, Expected: %b [%0t]", `TEST_NAME,
                        s_rsp.b.resp, exp.resp, $realtime);
             end
           end else begin
             `NOTE_CASE(0)
             $display("[%s] [FAIL] Unexpected b_valid with empty write scoreboard! [%0t]",
-                     test_name, $realtime);
+                     `TEST_NAME, $realtime);
           end
         end
       end
@@ -450,7 +450,7 @@ module adn_axi_axil_to_axi_tb;
             `NOTE_CASE(0)
             $display(
                 "[%s] [FAIL] AR channel mapping error: addr=0x%08x prot=%b len=%0d size=%0d burst=%0d [%0t]",
-                test_name, m_req.ar.addr, m_req.ar.prot, m_req.ar.len, m_req.ar.size,
+                `TEST_NAME, m_req.ar.addr, m_req.ar.prot, m_req.ar.len, m_req.ar.size,
                 m_req.ar.burst, $realtime);
           end
         end
@@ -460,19 +460,19 @@ module adn_axi_axil_to_axi_tb;
             exp_rd_t exp = exp_rd_fifo.pop_front();
             if (s_rsp.r.data === exp.exp_data && s_rsp.r.resp === exp.resp) begin
               `NOTE_CASE(1)
-              if (debug) begin
-                $display("[%s] [PASS] R match: Data=0x%08x Resp=%b [%0t]", test_name, s_rsp.r.data,
+              if (`DEBUG) begin
+                $display("[%s] [PASS] R match: Data=0x%08x Resp=%b [%0t]", `TEST_NAME, s_rsp.r.data,
                          s_rsp.r.resp, $realtime);
               end
             end else begin
               `NOTE_CASE(0)
               $display(
                   "[%s] [FAIL] R mismatch! Got Data: 0x%08x Resp: %b | Expected Data: 0x%08x Resp: %b [%0t]",
-                  test_name, s_rsp.r.data, s_rsp.r.resp, exp.exp_data, exp.resp, $realtime);
+                  `TEST_NAME, s_rsp.r.data, s_rsp.r.resp, exp.exp_data, exp.resp, $realtime);
             end
           end else begin
             `NOTE_CASE(0)
-            $display("[%s] [FAIL] Unexpected r_valid with empty read scoreboard! [%0t]", test_name,
+            $display("[%s] [FAIL] Unexpected r_valid with empty read scoreboard! [%0t]", `TEST_NAME,
                      $realtime);
           end
         end
@@ -491,7 +491,7 @@ module adn_axi_axil_to_axi_tb;
       `NOTE_CASE(1)
     end else begin
       `NOTE_CASE(0)
-      $display("[%s] [FAIL] Post-reset valid signals are asserted! [%0t]", test_name, $realtime);
+      $display("[%s] [FAIL] Post-reset valid signals are asserted! [%0t]", `TEST_NAME, $realtime);
     end
   endtask
 
@@ -520,7 +520,7 @@ module adn_axi_axil_to_axi_tb;
       `NOTE_CASE(1)
     end else begin
       `NOTE_CASE(0)
-      $display("[%s] [FAIL] Mid-operation reset recovery failed! [%0t]", test_name, $realtime);
+      $display("[%s] [FAIL] Mid-operation reset recovery failed! [%0t]", `TEST_NAME, $realtime);
     end
   endtask
 
@@ -630,7 +630,7 @@ module adn_axi_axil_to_axi_tb;
     start_clock();
     start_checking();
 
-    case (test_name)
+    case (`TEST_NAME)
       "TC_RST_01":  run_tc_rst_01();
       "TC_RST_02":  run_tc_rst_02();
       "TC_WR_01":   run_tc_wr_01();
@@ -657,7 +657,7 @@ module adn_axi_axil_to_axi_tb;
       end
 
       default: begin
-        $fatal(1, "Unrecognized test_name '%s'", test_name);
+        $fatal(1, "Unrecognized `TEST_NAME '%s'", `TEST_NAME);
       end
     endcase
 

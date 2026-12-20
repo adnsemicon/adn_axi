@@ -859,7 +859,7 @@ module adn_axi_agu_burst_splitter_tb;
 
     apply_reset();
 
-    case (test_name)
+    case (`TEST_NAME)
       "TC_ALL": tc_all();
       "TC_001", "reset_idle": tc_001_reset_idle();
       "TC_002", "incr_burst": tc_002_incr_burst();

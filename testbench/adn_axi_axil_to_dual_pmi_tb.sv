@@ -153,7 +153,7 @@ module adn_axi_axil_to_dual_pmi_tb;
     axil_req_i.b_ready = 1'b1;  // ready to accept the B response
     `WAIT_OR_TIMEOUT(axil_rsp_o.b_valid, "b_valid (axi_write_wait_response)")
     `NOTE_CASE(axil_rsp_o.b.resp == expected_resp)  // record pass/fail
-    if (debug) $display("[%0t] WRITE rsp=%b expected=%b", $time, axil_rsp_o.b.resp, expected_resp);
+    if (`DEBUG) $display("[%0t] WRITE rsp=%b expected=%b", $time, axil_rsp_o.b.resp, expected_resp);
     @(negedge clk_i);
     axil_req_i.b_ready = 1'b0;  // drop ready
   endtask
@@ -183,7 +183,7 @@ module adn_axi_axil_to_dual_pmi_tb;
     `WAIT_OR_TIMEOUT(axil_rsp_o.r_valid, "r_valid (axi_read_wait_response)")
     `NOTE_CASE(
         (axil_rsp_o.r.data == expected_data) && (axil_rsp_o.r.resp == expected_resp))  // pass/fail
-    if (debug)
+    if (`DEBUG)
       $display(
           "[%0t] READ data=%h expected=%h rsp=%b expected=%b",
           $time,
@@ -557,10 +557,10 @@ module adn_axi_axil_to_dual_pmi_tb;
   // PROCEDURALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Runs the test selected via the common +test_name plusarg;
+  // Runs the test selected via the common +`TEST_NAME plusarg;
   // TC_ALL runs every test
   initial begin
-    case (test_name)
+    case (`TEST_NAME)
       "TC_001": tc_001_basic_write();
       "TC_002": tc_002_basic_read();
       "TC_003": tc_003_aw_w_same_cycle();
@@ -607,7 +607,7 @@ module adn_axi_axil_to_dual_pmi_tb;
         tc_021_random_stress();
       end
 
-      default: $fatal(1, "\033[1;31mUNKNOWN TEST NAME: %s\033[0m", test_name);
+      default: $fatal(1, "\033[1;31mUNKNOWN TEST NAME: %s\033[0m", `TEST_NAME);
 
     endcase
 
