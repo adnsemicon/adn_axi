@@ -33,8 +33,6 @@ module adn_axi_fifo_tb;
   // IMPORTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
   `include "axi/typedef.svh"
   `include "axi/axi_fifo_tb_macro.svh"
 

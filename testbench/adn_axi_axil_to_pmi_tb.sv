@@ -75,7 +75,6 @@ See LICENSE file in the project root for full license information
 
 module adn_axi_axil_to_pmi_tb;
 
-    `include "vip/adn_common_tb_headers.sv"
     `include "axil/typedef.svh"
     `include "adn_common_pmi/typedef.svh"
 
