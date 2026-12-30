@@ -8,8 +8,6 @@
 
 <img src="./adn_axi_axil_to_axi_top.svg">
 
-<img src="./adn_axi_axil_to_axi_des.svg">
-
 ## Parameters
 
 |Name|Type|Dimension|Default|Description|
@@ -25,6 +23,8 @@
 
 
 ## Ports
+
+<img src="./adn_axi_axil_to_axi_des.svg">
 
 |Name|Direction|Type|Dimension|Description|
 |-|-|-|-|-|
