@@ -13,7 +13,7 @@ This module is designed for systems where an AXI-Lite master (such as a CPU or D
 
 Author : Md. Sakib Hasan Shawon (mdsakibhasanshawon20@gmail.com)
 This file is part of adnsemicon/adn_axi
-Copyright (c) 2026 ADN Semiconductors
+Copyright (c) 2027 ADN Semiconductors
 Licensed under the MIT License
 See LICENSE file in the project root for full license information
 
